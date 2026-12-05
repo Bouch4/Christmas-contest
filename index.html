@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Contest : scores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e2a21;--card:#16372c;--card2:#1b4033;--ink:#f6efe0;--mute:#b9d0c3;--coral:#ff7a6e;--gold:#f2c14e;--mint:#6fd1a0;--sky:#8cc5f5;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.bc{font-family:'Barlow Condensed','Arial Narrow',sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{font-weight:800;font-size:28px;letter-spacing:.04em;line-height:1}
+.logo span{color:var(--coral)}
+nav{display:flex;gap:6px}
+nav button,.pill{border:0;background:var(--card);color:var(--ink);padding:9px 14px;border-radius:999px;font:600 14px Inter,sans-serif;cursor:pointer}
+nav button.on,.pill.on{background:var(--gold);color:#0e2a21}
+#sync{font-size:12px;color:var(--mute);white-space:nowrap}
+#sync.bad{color:var(--coral)}
+main{padding:16px 18px 60px;max-width:1100px;margin:0 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+h2{margin:0 0 4px;font-size:34px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:14px}
+.hint{background:var(--card);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--mute);margin-bottom:14px;line-height:1.5}
+.heat{margin:18px 0 8px;display:flex;align-items:center;gap:10px;font-weight:700}
+.heat .tag{padding:4px 12px;border-radius:8px;color:#0e2a21;font-weight:800;font-size:20px}
+.heat small{color:var(--mute);font-weight:500}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap}
+.num{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:#0e2a21;flex-shrink:0}
+.who{flex:1;min-width:150px}
+.who b{display:block;font-size:16px;line-height:1.2}
+.who small{color:var(--mute);font-size:12px}
+.inp{display:flex;gap:8px;align-items:flex-end}
+.inp label{display:flex;flex-direction:column;font-size:10px;font-weight:700;color:var(--mute);letter-spacing:.06em;gap:3px}
+.inp input{width:78px;padding:9px 8px;border-radius:9px;border:1.5px solid transparent;background:#f6f4ee;color:#111;font:700 18px Inter,sans-serif;text-align:center}
+.inp input.w{width:110px}
+.inp input:focus{outline:none;border-color:var(--gold)}
+.sep{font-weight:700;color:var(--mute);padding-bottom:9px}
+.res{min-width:92px;text-align:right}
+.res .pl{font:800 26px 'Barlow Condensed',sans-serif;line-height:1}
+.res .pt{font-size:12px;color:var(--mute)}
+.btn{border:1.5px solid var(--line);background:transparent;color:var(--mute);padding:8px 10px;border-radius:9px;font:600 12px Inter,sans-serif;cursor:pointer}
+.btn.on{background:var(--coral);color:#0e2a21;border-color:var(--coral)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;letter-spacing:.08em;color:var(--mute);text-align:center;padding:8px 6px;font-weight:700}
+td{padding:9px 6px;border-top:1px solid var(--line);text-align:center;font-weight:600}
+th.l,td.l{text-align:left}
+.rk{font:800 30px 'Barlow Condensed',sans-serif;width:54px}
+.r1 .rk{color:var(--gold)}.r2 .rk{color:#d8dde0}.r3 .rk{color:#e0985a}
+tr.r1 td{background:rgba(242,193,78,.12)}tr.r2 td{background:rgba(216,221,224,.07)}tr.r3 td{background:rgba(224,152,90,.09)}
+.tn{display:flex;align-items:center;gap:10px}
+.tn .num{width:32px;height:32px;font-size:20px;border-radius:8px}
+.tn b{font-size:16px;line-height:1.15}
+.tn small{display:block;color:var(--mute);font-size:11px;font-weight:500}
+.cell b{font-size:16px}.cell small{display:block;color:var(--mute);font-size:10px;font-weight:500}
+.tot{font:800 30px 'Barlow Condensed',sans-serif;color:var(--gold)}
+.empty{color:var(--mute);padding:30px;text-align:center}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+.tv header{display:none}
+.tv main{max-width:none;padding:14px 40px}
+.tv h2{font-size:44px}
+.tv .sub{font-size:18px;margin-bottom:8px}
+.tv td{padding:5px 8px}
+.tv .tn b{font-size:26px}.tv .tn small{font-size:15px}.tv .tn .num{width:46px;height:46px;font-size:30px}
+.tv .rk{font-size:46px}.tv .tot{font-size:46px}.tv .cell b{font-size:26px}.tv .cell small{font-size:13px}
+.tv th{font-size:15px}
+.tvbar{display:none}
+.tv .tvbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.tv .logo{font-size:40px}
+.dots{display:flex;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--card2)}.dots i.on{background:var(--gold)}
+@media(max-width:640px){main{padding:12px 10px 50px}.logo{font-size:22px}th,td{padding:7px 3px}.tn small{display:none}.cell small{display:none}.cell b{font-size:14px}.hide-s{display:none}.rk{font-size:24px;width:36px}.tot{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo bc">CHRISTMAS <span>CONTEST</span></div>
+  <nav><button id="nb-board" class="on">Classement</button><button id="nb-entry">Saisie</button></nav>
+  <div id="sync">...</div>
+</header>
+<main id="app"></main>
+<script src="config.js"></script>
+<script>
+const TEAMS = [{"n": 1, "name": "Les 4 fantastiques", "group": "C", "members": "Marco, Boris, Anthony, Nathaël"}, {"n": 2, "name": "Team 2", "group": "A", "members": "Camille, Laetitia, Sophie, Maud"}, {"n": 3, "name": "Team 3", "group": "B", "members": "Léo, Jonathan, Béryl, Adeline"}, {"n": 4, "name": "Team 4", "group": "D", "members": "Marie, Aurélia, Nathan, Thomas"}, {"n": 5, "name": "Team 5", "group": "B", "members": "Cédric, Baptiste, Ludovic, Stéphane"}, {"n": 6, "name": "Team 6", "group": "D", "members": "Camille, Clément, Guillaume, Amélie"}, {"n": 7, "name": "Team 7", "group": "A", "members": "Caroline, Manuela, Clémence, Sarah"}, {"n": 8, "name": "Les Rescapés", "group": "A", "members": "Adrien, Charlène, Edith, Evelyne"}, {"n": 9, "name": "Team 9", "group": "B", "members": "Steven, Marc, Max, Christopher"}, {"n": 10, "name": "Team 10", "group": "A", "members": "Hélène, Sarah, Margaux, Marion"}, {"n": 11, "name": "Team 11", "group": "C", "members": "Romain P, Alexis, Emilie, Benoit D"}, {"n": 12, "name": "Team 12", "group": "A", "members": "Nicolas, Charlotte, Lucie, Coline"}, {"n": 13, "name": "Le père Noël est une ordure et c'est Bouchard", "group": "D", "members": "Valentin, Maxime, Marion, Camille"}, {"n": 14, "name": "Les 4 fers en l'air", "group": "C", "members": "Romane, Marine, Mégane, Aurélie"}, {"n": 15, "name": "Team 15", "group": "D", "members": "Thierry, Sabine, Pascal, Julie"}, {"n": 16, "name": "Team 16", "group": "B", "members": "Ludo, Helene, Romain, Stephane"}, {"n": 17, "name": "Team 17", "group": "C", "members": "Giorgi, Camille, Guilhem, Cindy"}, {"n": 18, "name": "Les 4 cloches de Noël", "group": "C", "members": "Minna, Rachel, Aurélie, Martin"}, {"n": 19, "name": "Chalk & Roll", "group": "D", "members": "Vero, Marilou, Enora"}, {"n": 20, "name": "Team 20", "group": "B", "members": "Marc, Cyril, Lou-Ann, Florence"}];
+const CFG = Object.assign({pin:"",firebaseUrl:"",pollSeconds:4,dataKey:"christmas-contest-2026"}, window.CONTEST_CONFIG||{});
+const GC = {A:'#ff7a6e',B:'#f2c14e',C:'#6fd1a0',D:'#8cc5f5'};
+const HEAT = {A:1,B:2,C:3,D:4};
+const TIMES = {A:['9h30','11h10','12h30','14h10','15h18'],B:['9h55','11h30','12h30','14h27','15h38'],C:['10h20','11h50','13h05','14h44','15h58'],D:['10h45','12h10','13h05','15h01','16h18']};
+const WODS = [
+ {n:1,kind:'reps',title:'WOD 1',fmt:'E5MOM x 4 · 4min on / 1min off',help:'Total de box jumps overs (max, somme des 4 blocs). Plus il y en a, mieux c’est.',label:'BOX JUMPS OVERS'},
+ {n:2,kind:'time',title:'WOD 2',fmt:'HAPPY 2027 · 3min / 1min / x4 · 15min',help:'Temps total. Si la team n’a pas fini dans le temps imparti, noter les reps/kg restants.',label:'RESTANT'},
+ {n:3,kind:'time',title:'WOD 3',fmt:'For time · TC 20min',help:'Temps final. Si time cap, noter les reps restantes.',label:'REPS RESTANTES'},
+ {n:4,kind:'reps',title:'WOD 4',fmt:'AMRAP 12min · 6/4/2',help:'Total de sit-ups des 3 AMRAP (6, 4 et 2 min). Plus il y en a, mieux c’est.',label:'SIT UPS'},
+ {n:5,kind:'time',title:'WOD 5',fmt:'For time · TC 15min',help:'Temps final. Si time cap, noter les reps restantes.',label:'REPS RESTANTES'}
+];
+const COL = ['#c9a63a','#4c6fc4','#4fae48','#c58b3a','#9a62c6'];
+const NTEAMS = TEAMS.length;
+const pts = p => Math.max(0, 100 - 5*(p-1));
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const TV = params.has('tv');
+const LS = 'xmas26_'+CFG.dataKey;
+let store = {};
+try { store = JSON.parse(localStorage.getItem(LS)||'{}'); } catch(e){}
+const save = () => { try{localStorage.setItem(LS,JSON.stringify(store));}catch(e){} };
+
+function getV(w,t){ const c=(store[w]||{})[t]; return c&&c.v?c.v:null; }
+function setV(w,t,v){ (store[w]=store[w]||{})[t]={v,t:Date.now()}; save(); scheduleSync(); }
+
+/* ---- calcul ---- */
+function wodKey(w,v){
+  if(!v) return null;
+  if(v.dnf) return {dnf:true};
+  const W=WODS[w-1];
+  if(W.kind==='reps'){ return v.reps==null?null:{k:[-v.reps],txt:v.reps+' reps'}; }
+  if(v.min!=null||v.sec!=null){ const s=(v.min||0)*60+(v.sec||0); if(s>0||v.min!=null||v.sec!=null) return {k:[0,s],txt:Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}; }
+  if(v.rem!=null) return {k:[1,v.rem],txt:'TC · '+v.rem+' restantes'};
+  return null;
+}
+function cmp(a,b){ for(let i=0;i<Math.max(a.length,b.length);i++){ const d=(a[i]||0)-(b[i]||0); if(d) return d; } return 0; }
+function rankWod(w){
+  const out={}; const ent=[];
+  TEAMS.forEach(t=>{ const k=wodKey(w,getV(w,t.n)); if(k&&k.dnf) out[t.n]={place:null,pts:0,txt:'Forfait',dnf:true}; else if(k) ent.push({n:t.n,k:k.k,txt:k.txt}); });
+  ent.sort((a,b)=>cmp(a.k,b.k)||a.n-b.n);
+  let i=0;
+  while(i<ent.length){
+    let j=i; while(j+1<ent.length&&cmp(ent[j+1].k,ent[i].k)===0) j++;
+    let sum=0; for(let p=i+1;p<=j+1;p++) sum+=pts(p);
+    const avg=sum/(j-i+1);
+    for(let x=i;x<=j;x++) out[ent[x].n]={place:i+1,tie:j>i,pts:avg,txt:ent[x].txt};
+    i=j+1;
+  }
+  return out;
+}
+function standings(){
+  const R=WODS.map(W=>rankWod(W.n));
+  const rows=TEAMS.map(t=>{
+    let total=0,wins=0,done=0; const per=R.map(r=>r[t.n]||null);
+    per.forEach(p=>{ if(p){ total+=p.pts; done++; if(p.place===1) wins++; } });
+    const w5=per[4]&&per[4].place?per[4].place:99;
+    return {t,per,total,wins,w5,done};
+  });
+  rows.sort((a,b)=>b.total-a.total||b.wins-a.wins||a.w5-b.w5||a.t.n-b.t.n);
+  let prev=null; rows.forEach((r,i)=>{ const key=r.total+'|'+r.wins+'|'+r.w5; r.rank=(prev&&prev.key===key)?prev.rank:i+1; prev={key,rank:r.rank}; });
+  return {rows,R};
+}
+const fmtPts = x => Number.isInteger(x)?String(x):x.toFixed(1).replace('.',',');
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const badge = t => `<span class="num" style="background:${GC[t.group]}">${t.n}</span>`;
+
+/* ---- classement ---- */
+let view='gen', dotsHtml='';
+function renderBoard(){
+  const {rows,R}=standings();
+  const any=rows.some(r=>r.done);
+  let h='';
+  if(!TV) h+=`<div class="pills"><button class="pill ${view==='gen'?'on':''}" data-v="gen">Général</button>`+WODS.map(W=>`<button class="pill ${view==='w'+W.n?'on':''}" data-v="w${W.n}">WOD ${W.n}</button>`).join('')+`<button class="pill" id="tvb" style="margin-left:auto">Mode écran ↗</button></div>`;
+  if(TV) h+=`<div class="tvbar"><div class="logo bc">CHRISTMAS <span style="color:var(--coral)">CONTEST</span></div><div class="dots" id="dots">${dotsHtml}</div></div>`;
+  if(view==='gen'){
+    h+=`<h2 class="bc">CLASSEMENT GÉNÉRAL</h2><div class="sub">${rows.filter(r=>r.done).length}/${NTEAMS} teams ont un score · 100 pts pour le 1er, −5 pts par place</div>`;
+    h+=`<table><thead><tr><th>#</th><th class="l">TEAM</th>${WODS.map(W=>`<th>WOD ${W.n}</th>`).join('')}<th>TOTAL</th></tr></thead><tbody>`;
+    rows.forEach(r=>{
+      h+=`<tr class="${r.rank<=3&&any&&r.done?'r'+r.rank:''}"><td class="rk bc">${r.done?r.rank:'–'}</td><td class="l"><div class="tn">${badge(r.t)}<div><b>${esc(r.t.name)}</b><small>${esc(r.t.members)}</small></div></div></td>`+
+        r.per.map(p=>p?`<td class="cell"><b>${fmtPts(p.pts)}</b><small>${p.place?(p.place===1?'1er':p.place+'e')+(p.tie?' ex':''):'forfait'}</small></td>`:`<td class="cell"><b style="color:var(--mute)">–</b></td>`).join('')+
+        `<td class="tot">${r.done?fmtPts(r.total):'–'}</td></tr>`;
+    });
+    h+='</tbody></table>';
+  } else {
+    const w=+view.slice(1), W=WODS[w-1], res=R[w-1];
+    const list=TEAMS.map(t=>({t,r:res[t.n]})).sort((a,b)=>{ const pa=a.r&&a.r.place?a.r.place:(a.r?998:999), pb=b.r&&b.r.place?b.r.place:(b.r?998:999); return pa-pb||a.t.n-b.t.n; });
+    h+=`<h2 class="bc" style="color:${COL[w-1]}">${W.title}</h2><div class="sub">${W.fmt}</div>`;
+    h+=`<table><thead><tr><th>#</th><th class="l">TEAM</th><th>RÉSULTAT</th><th>POINTS</th></tr></thead><tbody>`;
+    list.forEach(({t,r})=>{
+      h+=`<tr class="${r&&r.place&&r.place<=3?'r'+r.place:''}"><td class="rk bc">${r&&r.place?r.place:'–'}</td><td class="l"><div class="tn">${badge(t)}<div><b>${esc(t.name)}</b><small>${esc(t.members)}</small></div></div></td><td class="cell"><b>${r?r.txt:'–'}</b></td><td class="tot">${r?fmtPts(r.pts):'–'}</td></tr>`;
+    });
+    h+='</tbody></table>';
+  }
+  $('#app').innerHTML=h;
+  if(TV){ const a=$('#app'); a.style.transform=''; a.style.width=''; const sc=Math.min(1,(innerHeight-8)/a.scrollHeight); if(sc<1){ a.style.transformOrigin='top left'; a.style.transform='scale('+sc+')'; a.style.width=(100/sc)+'%'; } }
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;renderBoard();});
+  const tvb=$('#tvb'); if(tvb) tvb.onclick=()=>window.open(location.pathname+'?tv=1','_blank');
+}
+
+/* ---- saisie ---- */
+let ew=1;
+function pinOk(){
+  if(!CFG.pin) return true;
+  if(sessionStorage.getItem('xmas_pin')===CFG.pin) return true;
+  const p=prompt('Code de saisie ?');
+  if(p===CFG.pin){ sessionStorage.setItem('xmas_pin',p); return true; }
+  if(p!==null) alert('Code incorrect');
+  return false;
+}
+const numOrNull = v => (v===''||v==null||isNaN(+v))?null:Math.max(0,Math.floor(+v));
+function renderEntry(){
+  const W=WODS[ew-1];
+  let h=`<div class="pills">${WODS.map(x=>`<button class="pill ${x.n===ew?'on':''}" data-w="${x.n}">WOD ${x.n}</button>`).join('')}</div>`;
+  h+=`<h2 class="bc" style="color:${COL[ew-1]}">${W.title}</h2><div class="sub">${W.fmt}</div><div class="hint">${W.help} Les points sont calculés automatiquement.</div>`;
+  ['A','B','C','D'].forEach(g=>{
+    const ts=TEAMS.filter(t=>t.group===g);
+    const hr=(ew===3)?TIMES[g][2]+(g<='B'?' (vague 1)':' (vague 2)'):TIMES[g][ew-1];
+    h+=`<div class="heat"><span class="tag bc" style="background:${GC[g]}">GROUPE ${g}</span><small>Heat ${HEAT[g]} · départ ${hr}</small></div>`;
+    ts.forEach(t=>{
+      const v=getV(ew,t.n)||{};
+      let inp;
+      if(W.kind==='reps') inp=`<label>${W.label}<input class="w" data-f="reps" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v.reps??''}"></label>`;
+      else inp=`<label>MIN<input data-f="min" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v.min??''}"></label><span class="sep">:</span><label>SEC<input data-f="sec" data-t="${t.n}" type="number" inputmode="numeric" min="0" max="59" value="${v.sec??''}"></label><label style="margin-left:8px">${W.n===2?'RESTANT (TC)':'REPS RESTANTES (TC)'}<input class="w" data-f="rem" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v.rem??''}"></label>`;
+      h+=`<div class="row" data-row="${t.n}">${badge(t)}<div class="who"><b>${esc(t.name)}</b><small>${esc(t.members)}</small></div><div class="inp">${inp}</div><button class="btn ${v.dnf?'on':''}" data-dnf="${t.n}">Forfait</button><div class="res" id="res${t.n}"></div></div>`;
+    });
+  });
+  h+=`<div class="tools"><button class="btn" id="exp">Exporter une sauvegarde</button><button class="btn" id="imp">Importer</button><button class="btn" id="rst">Tout réinitialiser</button><input type="file" id="file" accept=".json" hidden></div>`;
+  $('#app').innerHTML=h;
+  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ew=+b.dataset.w;renderEntry();});
+  document.querySelectorAll('.inp input').forEach(i=>i.oninput=()=>{
+    const t=+i.dataset.t, cur=Object.assign({},getV(ew,t)||{});
+    cur[i.dataset.f]=numOrNull(i.value);
+    if(i.dataset.f==='sec'&&cur.sec>59) cur.sec=59;
+    cur.dnf=false;
+    const empty=['reps','min','sec','rem'].every(k=>cur[k]==null);
+    setV(ew,t,empty?null:cur);
+    const b=document.querySelector(`[data-dnf="${t}"]`); if(b) b.classList.remove('on');
+    updBadges();
+  });
+  document.querySelectorAll('[data-dnf]').forEach(b=>b.onclick=()=>{
+    const t=+b.dataset.dnf, cur=getV(ew,t);
+    if(cur&&cur.dnf){ setV(ew,t,null); } else { setV(ew,t,{dnf:true}); document.querySelectorAll(`[data-t="${t}"]`).forEach(i=>i.value=''); }
+    b.classList.toggle('on',!(cur&&cur.dnf)); updBadges();
+  });
+  $('#exp').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(store)],{type:'application/json'})); a.download='christmas-contest-scores.json'; a.click(); };
+  $('#imp').onclick=()=>$('#file').click();
+  $('#file').onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(tx=>{ try{ mergeIn(JSON.parse(tx),true); alert('Sauvegarde importée'); renderEntry(); }catch(x){alert('Fichier invalide');} }); };
+  $('#rst').onclick=()=>{ if(prompt('Taper RESET pour effacer tous les scores')==='RESET'){ resetAll(); renderEntry(); } };
+  updBadges();
+}
+function updBadges(){
+  const res=rankWod(ew);
+  TEAMS.forEach(t=>{ const el=$('#res'+t.n); if(!el) return; const r=res[t.n];
+    el.innerHTML=r?(r.dnf?'<div class="pl" style="color:var(--coral)">—</div><div class="pt">0 pt</div>':`<div class="pl" style="color:var(--gold)">${r.place}${r.tie?'ex':''}</div><div class="pt">${fmtPts(r.pts)} pts</div>`):''; });
+}
+
+/* ---- synchro ---- */
+const syncEl=$('#sync');
+function setSync(txt,bad){ syncEl.textContent=txt; syncEl.className=bad?'bad':''; }
+function mergeIn(remote,force){
+  let changed=false;
+  Object.keys(remote||{}).forEach(w=>Object.keys(remote[w]||{}).forEach(t=>{
+    const rc=remote[w][t]; if(!rc) return;
+    const lc=(store[w]||{})[t];
+    if(!lc||rc.t>lc.t||force&&rc.t>=((lc&&lc.t)||0)){ (store[w]=store[w]||{})[t]=rc; changed=true; }
+  }));
+  if(changed) save();
+  return changed;
+}
+const base = () => CFG.firebaseUrl.replace(/\/$/,'')+'/'+CFG.dataKey;
+let syncing=false, timer=null;
+function scheduleSync(){ if(!CFG.firebaseUrl) return; clearTimeout(timer); timer=setTimeout(sync,400); }
+async function sync(){
+  if(!CFG.firebaseUrl||syncing) return; syncing=true;
+  try{
+    const r=await fetch(base()+'/scores.json',{cache:'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    const remote=(await r.json())||{};
+    const changed=mergeIn(remote);
+    const puts=[];
+    Object.keys(store).forEach(w=>Object.keys(store[w]).forEach(t=>{
+      const lc=store[w][t], rc=(remote[w]||{})[t];
+      if(!rc||lc.t>rc.t) puts.push(fetch(`${base()}/scores/${w}/${t}.json`,{method:'PUT',body:JSON.stringify(lc)}).then(x=>{if(!x.ok) throw new Error(x.status);}));
+    }));
+    await Promise.all(puts);
+    setSync('● synchronisé '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+    if(changed) refresh();
+  }catch(e){ setSync('⚠ hors ligne, nouvel essai…',true); }
+  syncing=false;
+}
+async function resetAll(){
+  store={}; save();
+  if(CFG.firebaseUrl){ try{ await fetch(base()+'/scores.json',{method:'DELETE'}); }catch(e){} }
+}
+
+/* ---- navigation ---- */
+let mode='board';
+function refresh(){
+  if(mode==='board') renderBoard();
+  else { const a=document.activeElement; if(!(a&&a.tagName==='INPUT')) renderEntry(); else updBadges(); }
+}
+function go(m){
+  if(m==='entry'&&!pinOk()) return;
+  mode=m; $('#nb-board').classList.toggle('on',m==='board'); $('#nb-entry').classList.toggle('on',m==='entry');
+  m==='board'?renderBoard():renderEntry();
+}
+$('#nb-board').onclick=()=>go('board'); $('#nb-entry').onclick=()=>go('entry');
+window.addEventListener('storage',e=>{ if(e.key===LS){ try{store=JSON.parse(e.newValue||'{}');}catch(x){} refresh(); } });
+
+if(TV){
+  document.body.classList.add('tv');
+  const seq=()=>['gen'].concat(WODS.filter(W=>Object.keys(rankWod(W.n)).length).map(W=>'w'+W.n));
+  let idx=0;
+  const show=()=>{ const s=seq(); if(idx>=s.length) idx=0; view=s[idx]; renderBoard(); dotsHtml=s.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join(''); const d=$('#dots'); if(d) d.innerHTML=dotsHtml; const dur=view==='gen'?20000:10000; clearTimeout(show.t); show.t=setTimeout(()=>{idx++;show();},dur); };
+  show();
+  
+} else go('board');
+if(CFG.firebaseUrl){ sync(); setInterval(sync,Math.max(2,CFG.pollSeconds)*1000); }
+else setSync('mode un seul appareil (non synchronisé)');
+</script>
+</body>
+</html>
