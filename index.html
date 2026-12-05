@@ -82,12 +82,34 @@ tr.r1 td{background:rgba(242,193,78,.12)}tr.r2 td{background:rgba(216,221,224,.0
 #modal .acts button{flex:1;padding:12px;border-radius:10px;border:0;font:700 15px Inter,sans-serif;cursor:pointer}
 .ok{background:var(--gold);color:#0e2a21}.no{background:var(--card2);color:var(--ink)}
 .tv #modal{display:none!important}
+nav{flex-wrap:wrap}
+main.wide{max-width:none}
+.wpills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.wpills .full{margin-left:auto;background:var(--gold);color:#0e2a21}
+.stage{position:relative;height:calc(100vh - 190px);min-height:380px;background:#1c1c1e;border:1px solid #3a3a3c;border-radius:28px;overflow:hidden;display:flex}
+.stage .bar{width:22px;flex-shrink:0}
+.stage .inner{flex:1;min-width:0;padding:2.2vh 3vw 84px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;font-family:Inter,system-ui,sans-serif}
+.stage .wt{font-weight:700;color:#fff;line-height:1.05;margin-bottom:.35em}
+.stage .hd{color:#fff;font-weight:600;line-height:1.2}
+.stage .grid{display:grid;gap:.5em 2.2em;margin-top:.7em}
+.stage .blk{color:#c9c9ce;line-height:1.28;font-weight:500}
+.stage .blk .sh{color:#fff;font-weight:700}
+.stage .ft{color:#fff;font-weight:700;margin-top:.7em}
+.stage .dots{position:absolute;right:16px;bottom:12px;display:flex;gap:8px}
+.stage .dots button{border:0;background:rgba(255,255,255,.12);color:#c9c9ce;width:42px;height:42px;border-radius:50%;font:700 18px Inter,sans-serif;cursor:pointer}
+.stage .dots button.on{background:#fff;color:#111}
+body.clean header{display:none}
+body.clean main{padding:0}
+body.clean .stage{height:100vh;border-radius:0;border:0}
+body.clean .wpills,body.clean .exitbtn{display:none}
+.stage .exitbtn{position:absolute;left:34px;bottom:12px;border:0;background:rgba(255,255,255,.12);color:#c9c9ce;border-radius:999px;padding:10px 16px;font:600 14px Inter,sans-serif;cursor:pointer;display:none}
+body.clean .stage .exitbtn{display:block}
 </style>
 </head>
 <body>
 <header>
   <div class="logo bc">CHRISTMAS <span>CONTEST</span></div>
-  <nav><button id="nb-board" class="on">Classement</button><button id="nb-entry">Saisie</button><button id="nb-name">Ma team</button></nav>
+  <nav><button id="nb-board" class="on">Classement</button><button id="nb-wod">WODs</button><button id="nb-entry">Saisie</button><button id="nb-name">Ma team</button></nav>
   <div id="sync">...</div>
 </header>
 <main id="app"></main>
@@ -320,18 +342,60 @@ $('#ms').onclick=()=>{
   setName(n,(v===t.name)?'':v);
   $('#modal').classList.remove('on'); refresh();
 };
+/* ---- affichage des WODs ---- */
+const WTXT=[
+ {head:['E5MOM x 4','4min on / 1min off'],cols:1,blocks:[[0,'30 cal row @2 / 30 cal ski @2 (alt chaque bloc)','12 burpees over the line (worm style) synchro @4','Max box jumps overs synchro @2']]},
+ {head:['HAPPY 2027!!!','3min / 1min / x4'],cols:2,blocks:[[1,'interval 1','2027kg / for time','to share','Clean and jerk','Athlete A et B'],[1,'interval 2','2027kg / for time','to share','Snatch','Athlete C et D'],[1,'interval 3','2027kg / for time','to share','Snatch','Athlete A et B'],[1,'interval 4','2027kg / for time','to share','Clean and jerk','Athlete C et D']],foot:'15min'},
+ {head:['For time'],cols:1,blocks:[[0,'560m run synchro @4','100 pull ups / rings row share'],[0,'560m run synchro @4','100 db snatch synchro @2'],[0,'560m run synchro @4','100 wall ball synchro @2']],foot:'TC 20min'},
+ {head:['AMRAP 12min','6/4/2'],cols:1,blocks:[[1,'AMRAP 6min','20 1 DB Devil press synchro @4','(4x 7.5m) HSW share (Double en brouette)','Max sit ups synchro @4 + 2 MB'],[1,'AMRAP 4min','10 1 DB Devil press synchro @4','(3x 7.5m) HSW share (Double en brouette)','Max sit ups synchro @4 + 2 MB'],[1,'AMRAP 2min','5 1 DB Devil press synchro @4','(2x 7.5m) HSW share (Double en brouette)','Max sit ups synchro @4 + 2 MB']]},
+ {head:['For time'],cols:1,blocks:[[0,'buy in 300 double unders'],[1,'3 rounds','30 toes to bar / knee to elbow synchro @2','30 push ups synchro @3','30m push sleds synchro @4']],foot:'TC: 15min'}
+];
+let wv=1, CLEAN=params.has('wod');
+function renderWod(){
+  const d=WTXT[wv-1];
+  const blocks=d.blocks.map(b=>'<div class="blk">'+b.slice(1).map((l,i)=>(b[0]&&i===0)?`<div class="sh">${esc(l)}</div>`:`<div>${esc(l)}</div>`).join('')+'</div>').join('');
+  let h=`<div class="wpills">${WODS.map(x=>`<button class="pill ${x.n===wv?'on':''}" data-wv="${x.n}">WOD ${x.n}</button>`).join('')}<button class="pill full" id="wfull">Plein écran ⛶</button></div>`;
+  h+=`<div class="stage"><div class="bar" style="background:${COL[wv-1]}"></div><div class="inner" id="winner"><div class="wt">WOD ${wv}</div>${d.head.map(x=>`<div class="hd">${esc(x)}</div>`).join('')}<div class="grid" style="grid-template-columns:repeat(${d.cols},minmax(0,1fr))">${blocks}</div>${d.foot?`<div class="ft">${esc(d.foot)}</div>`:''}</div><button class="exitbtn" id="wexit">✕ Quitter</button><div class="dots">${WODS.map(x=>`<button data-wv="${x.n}" class="${x.n===wv?'on':''}">${x.n}</button>`).join('')}</div></div>`;
+  $('#app').innerHTML=h;
+  document.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{wv=+b.dataset.wv;renderWod();});
+  $('#wfull').onclick=()=>enterClean(true);
+  $('#wexit').onclick=()=>exitClean();
+  fitWod();
+}
+function fitWod(){
+  const el=$('#winner'); if(!el) return;
+  const wt=el.querySelector('.wt'); let lo=12,hi=400;
+  const apply=px=>{ el.style.fontSize=px+'px'; wt.style.fontSize='1.55em'; };
+  for(let i=0;i<14;i++){ const mid=(lo+hi)/2; apply(mid); if(el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1) lo=mid; else hi=mid; }
+  apply(Math.floor(lo));
+}
+function enterClean(fs){
+  CLEAN=true; document.body.classList.add('clean'); $('#app').classList.add('wide');
+  if(fs&&document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+  setTimeout(fitWod,50);
+}
+function exitClean(){
+  CLEAN=false; document.body.classList.remove('clean');
+  if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+  setTimeout(fitWod,50);
+}
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&CLEAN&&!params.has('wod')) exitClean(); setTimeout(fitWod,80); });
+window.addEventListener('resize',()=>{ if(mode==='wod') fitWod(); });
+document.addEventListener('keydown',e=>{ if(mode!=='wod') return; if(e.key==='ArrowRight'){wv=wv%5+1;renderWod();} if(e.key==='ArrowLeft'){wv=(wv+3)%5+1;renderWod();} if(e.key==='Escape'&&CLEAN&&!params.has('wod')) exitClean(); });
 /* ---- navigation ---- */
 let mode='board';
 function refresh(){
+  if(mode==='wod') return;
   if(mode==='board') renderBoard();
   else { const a=document.activeElement; if(!(a&&a.tagName==='INPUT')) renderEntry(); else updBadges(); }
 }
 function go(m){
   if(m==='entry'&&!pinOk()) return;
-  mode=m; $('#nb-board').classList.toggle('on',m==='board'); $('#nb-entry').classList.toggle('on',m==='entry');
-  m==='board'?renderBoard():renderEntry();
+  mode=m; $('#nb-board').classList.toggle('on',m==='board'); $('#nb-entry').classList.toggle('on',m==='entry'); $('#nb-wod').classList.toggle('on',m==='wod');
+  if(m!=='wod'){ if(CLEAN) exitClean(); $('#app').classList.remove('wide'); } else $('#app').classList.add('wide');
+  m==='board'?renderBoard():m==='entry'?renderEntry():renderWod();
 }
-$('#nb-board').onclick=()=>go('board'); $('#nb-entry').onclick=()=>go('entry');
+$('#nb-board').onclick=()=>go('board'); $('#nb-entry').onclick=()=>go('entry'); $('#nb-wod').onclick=()=>go('wod');
 window.addEventListener('storage',e=>{ if(e.key===LSN){ try{nstore=JSON.parse(e.newValue||'{}');}catch(x){} refresh(); } if(e.key===LS){ try{store=JSON.parse(e.newValue||'{}');}catch(x){} refresh(); } });
 
 if(TV){
@@ -341,7 +405,7 @@ if(TV){
   const show=()=>{ const s=seq(); if(idx>=s.length) idx=0; view=s[idx]; renderBoard(); dotsHtml=s.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join(''); const d=$('#dots'); if(d) d.innerHTML=dotsHtml; const dur=view==='gen'?20000:10000; clearTimeout(show.t); show.t=setTimeout(()=>{idx++;show();},dur); };
   show();
   
-} else go('board');
+} else if(params.has('wod')){ wv=Math.min(5,Math.max(1,+params.get('wod')||1)); go('wod'); enterClean(false); } else go('board');
 if(CFG.firebaseUrl){ sync(); setInterval(sync,Math.max(2,CFG.pollSeconds)*1000); }
 else setSync('mode un seul appareil (non synchronisé)');
 </script>
