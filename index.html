@@ -72,25 +72,36 @@ tr.r1 td{background:rgba(242,193,78,.12)}tr.r2 td{background:rgba(216,221,224,.0
 .tv .logo{font-size:40px}
 .dots{display:flex;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--card2)}.dots i.on{background:var(--gold)}
 @media(max-width:640px){main{padding:12px 10px 50px}.logo{font-size:22px}th,td{padding:7px 3px}.tn small{display:none}.cell small{display:none}.cell b{font-size:14px}.hide-s{display:none}.rk{font-size:24px;width:36px}.tot{font-size:24px}}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#modal.on{display:flex}
+#modal .box{background:var(--card);border-radius:18px;padding:22px;max-width:420px;width:100%}
+#modal h3{margin:0 0 4px;font-size:32px}
+#modal p{color:var(--mute);font-size:13px;margin:0 0 14px;line-height:1.4}
+#modal select,#modal input{width:100%;padding:12px;border-radius:10px;border:1.5px solid transparent;background:#f6f4ee;color:#111;font:600 16px Inter,sans-serif;margin-bottom:10px}
+#modal .acts{display:flex;gap:8px;margin-top:6px}
+#modal .acts button{flex:1;padding:12px;border-radius:10px;border:0;font:700 15px Inter,sans-serif;cursor:pointer}
+.ok{background:var(--gold);color:#0e2a21}.no{background:var(--card2);color:var(--ink)}
+.tv #modal{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <div class="logo bc">CHRISTMAS <span>CONTEST</span></div>
-  <nav><button id="nb-board" class="on">Classement</button><button id="nb-entry">Saisie</button></nav>
+  <nav><button id="nb-board" class="on">Classement</button><button id="nb-entry">Saisie</button><button id="nb-name">Ma team</button></nav>
   <div id="sync">...</div>
 </header>
 <main id="app"></main>
+<div id="modal"><div class="box"><h3 class="bc">MA TEAM</h3><p>Choisis ta team et écris son nom. Il s’affichera tout de suite sur le classement et sur l’écran. Laisse vide pour remettre le nom d’origine.</p><select id="mt"></select><input id="mn" maxlength="40" placeholder="Nom de la team"><div class="acts"><button class="no" id="mc">Annuler</button><button class="ok" id="ms">Enregistrer</button></div></div></div>
 <script src="config.js"></script>
 <script>
-const TEAMS = [{"n": 1, "name": "Les 4 fantastiques", "group": "C", "members": "Marco, Boris, Anthony, Nathaël"}, {"n": 2, "name": "Team 2", "group": "A", "members": "Camille, Laetitia, Sophie, Maud"}, {"n": 3, "name": "Team 3", "group": "B", "members": "Léo, Jonathan, Béryl, Adeline"}, {"n": 4, "name": "Team 4", "group": "D", "members": "Marie, Aurélia, Nathan, Thomas"}, {"n": 5, "name": "Team 5", "group": "B", "members": "Cédric, Baptiste, Ludovic, Stéphane"}, {"n": 6, "name": "Team 6", "group": "D", "members": "Camille, Clément, Guillaume, Amélie"}, {"n": 7, "name": "Team 7", "group": "A", "members": "Caroline, Manuela, Clémence, Sarah"}, {"n": 8, "name": "Les Rescapés", "group": "A", "members": "Adrien, Charlène, Edith, Evelyne"}, {"n": 9, "name": "Team 9", "group": "B", "members": "Steven, Marc, Max, Christopher"}, {"n": 10, "name": "Team 10", "group": "A", "members": "Hélène, Sarah, Margaux, Marion"}, {"n": 11, "name": "Team 11", "group": "C", "members": "Romain P, Alexis, Emilie, Benoit D"}, {"n": 12, "name": "Team 12", "group": "A", "members": "Nicolas, Charlotte, Lucie, Coline"}, {"n": 13, "name": "Le père Noël est une ordure et c'est Bouchard", "group": "D", "members": "Valentin, Maxime, Marion, Camille"}, {"n": 14, "name": "Les 4 fers en l'air", "group": "C", "members": "Romane, Marine, Mégane, Aurélie"}, {"n": 15, "name": "Team 15", "group": "D", "members": "Thierry, Sabine, Pascal, Julie"}, {"n": 16, "name": "Team 16", "group": "B", "members": "Ludo, Helene, Romain, Stephane"}, {"n": 17, "name": "Team 17", "group": "C", "members": "Giorgi, Camille, Guilhem, Cindy"}, {"n": 18, "name": "Les 4 cloches de Noël", "group": "C", "members": "Minna, Rachel, Aurélie, Martin"}, {"n": 19, "name": "Chalk & Roll", "group": "D", "members": "Vero, Marilou, Enora"}, {"n": 20, "name": "Team 20", "group": "B", "members": "Marc, Cyril, Lou-Ann, Florence"}];
+const TEAMS = [{"n": 1, "name": "Les 4 fantastiques", "group": "C", "members": "Marco, Boris, Anthony, Nathaël"}, {"n": 2, "name": "Team 2", "group": "A", "members": "Camille, Laetitia, Sophie, Maud"}, {"n": 3, "name": "Team 3", "group": "B", "members": "Léo, Jonathan, Béryl, Adeline"}, {"n": 4, "name": "Team 4", "group": "D", "members": "Marie, Aurélia, Nathan, Thomas"}, {"n": 5, "name": "Les darons du wod", "group": "B", "members": "Cédric, Baptiste, Ludovic, Stéphane"}, {"n": 6, "name": "Team 6", "group": "D", "members": "Camille, Clément, Guillaume, Amélie"}, {"n": 7, "name": "Les Casse noisettes", "group": "A", "members": "Caroline, Manuela, Clémence, Sarah"}, {"n": 8, "name": "Les Rescapés", "group": "A", "members": "Adrien, Charlène, Edith, Evelyne"}, {"n": 9, "name": "Team 9", "group": "B", "members": "Steven, Marc, Max, Christopher"}, {"n": 10, "name": "Stronger together", "group": "A", "members": "Hélène, Sarah, Margaux, Marion"}, {"n": 11, "name": "Team 11", "group": "C", "members": "Romain P, Alexis, Emilie, Benoit D"}, {"n": 12, "name": "Team 12", "group": "A", "members": "Nicolas, Charlotte, Lucie, Coline"}, {"n": 13, "name": "Le père Noël est une ordure et c'est Bouchard", "group": "D", "members": "Valentin, Maxime, Marion, Camille"}, {"n": 14, "name": "Les 4 fers en l'air", "group": "C", "members": "Romane, Marine, Mégane, Aurélie"}, {"n": 15, "name": "Team 15", "group": "D", "members": "Thierry, Sabine, Pascal, Julie"}, {"n": 16, "name": "Team 16", "group": "B", "members": "Ludo, Helene, Romain, Stephane"}, {"n": 17, "name": "Team 17", "group": "C", "members": "Giorgi, Camille, Guilhem, Cindy"}, {"n": 18, "name": "Les 4 cloches de Noël", "group": "C", "members": "Minna, Rachel, Aurélie, Martin"}, {"n": 19, "name": "Chalk & Roll", "group": "D", "members": "Vero, Marilou, Enora"}, {"n": 20, "name": "Team 20", "group": "B", "members": "Marc, Cyril, Lou-Ann, Florence"}];
 const CFG = Object.assign({pin:"",firebaseUrl:"",pollSeconds:4,dataKey:"christmas-contest-2026"}, window.CONTEST_CONFIG||{});
 const GC = {A:'#ff7a6e',B:'#f2c14e',C:'#6fd1a0',D:'#8cc5f5'};
 const HEAT = {A:1,B:2,C:3,D:4};
 const TIMES = {A:['9h30','11h10','12h30','14h10','15h18'],B:['9h55','11h30','12h30','14h27','15h38'],C:['10h20','11h50','13h05','14h44','15h58'],D:['10h45','12h10','13h05','15h01','16h18']};
 const WODS = [
  {n:1,kind:'reps',title:'WOD 1',fmt:'E5MOM x 4 · 4min on / 1min off',help:'Total de box jumps overs (max, somme des 4 blocs). Plus il y en a, mieux c’est.',label:'BOX JUMPS OVERS'},
- {n:2,kind:'time',title:'WOD 2',fmt:'HAPPY 2027 · 3min / 1min / x4 · 15min',help:'Temps total. Si la team n’a pas fini dans le temps imparti, noter les reps/kg restants.',label:'RESTANT'},
+ {n:2,kind:'time',title:'WOD 2',fmt:'HAPPY 2027 · 3min / 1min / x4 · 15min',help:'Temps pour faire les 2027 kg. Les teams qui finissent sont classées d’abord, au temps. Les autres sont classées après, au tonnage réalisé (plus il y a de kg, mieux c’est).',label:'TONNAGE'},
  {n:3,kind:'time',title:'WOD 3',fmt:'For time · TC 20min',help:'Temps final. Si time cap, noter les reps restantes.',label:'REPS RESTANTES'},
  {n:4,kind:'reps',title:'WOD 4',fmt:'AMRAP 12min · 6/4/2',help:'Total de sit-ups des 3 AMRAP (6, 4 et 2 min). Plus il y en a, mieux c’est.',label:'SIT UPS'},
  {n:5,kind:'time',title:'WOD 5',fmt:'For time · TC 15min',help:'Temps final. Si time cap, noter les reps restantes.',label:'REPS RESTANTES'}
@@ -104,6 +115,12 @@ const TV = params.has('tv');
 const LS = 'xmas26_'+CFG.dataKey;
 let store = {};
 try { store = JSON.parse(localStorage.getItem(LS)||'{}'); } catch(e){}
+const LSN = LS+'_names';
+let nstore = {};
+try { nstore = JSON.parse(localStorage.getItem(LSN)||'{}'); } catch(e){}
+const saveN = () => { try{localStorage.setItem(LSN,JSON.stringify(nstore));}catch(e){} };
+const tname = t => (nstore[t.n]&&nstore[t.n].v)||t.name;
+function setName(n,v){ nstore[n]={v:v||null,t:Date.now()}; saveN(); scheduleSync(); }
 const save = () => { try{localStorage.setItem(LS,JSON.stringify(store));}catch(e){} };
 
 function getV(w,t){ const c=(store[w]||{})[t]; return c&&c.v?c.v:null; }
@@ -116,6 +133,7 @@ function wodKey(w,v){
   const W=WODS[w-1];
   if(W.kind==='reps'){ return v.reps==null?null:{k:[-v.reps],txt:v.reps+' reps'}; }
   if(v.min!=null||v.sec!=null){ const s=(v.min||0)*60+(v.sec||0); if(s>0||v.min!=null||v.sec!=null) return {k:[0,s],txt:Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}; }
+  if(w===2&&v.kg!=null) return {k:[1,-v.kg],txt:'Non terminé · '+v.kg+' kg'};
   if(v.rem!=null) return {k:[1,v.rem],txt:'TC · '+v.rem+' restantes'};
   return null;
 }
@@ -162,7 +180,7 @@ function renderBoard(){
     h+=`<h2 class="bc">CLASSEMENT GÉNÉRAL</h2><div class="sub">${rows.filter(r=>r.done).length}/${NTEAMS} teams ont un score · 100 pts pour le 1er, −5 pts par place</div>`;
     h+=`<table><thead><tr><th>#</th><th class="l">TEAM</th>${WODS.map(W=>`<th>WOD ${W.n}</th>`).join('')}<th>TOTAL</th></tr></thead><tbody>`;
     rows.forEach(r=>{
-      h+=`<tr class="${r.rank<=3&&any&&r.done?'r'+r.rank:''}"><td class="rk bc">${r.done?r.rank:'–'}</td><td class="l"><div class="tn">${badge(r.t)}<div><b>${esc(r.t.name)}</b><small>${esc(r.t.members)}</small></div></div></td>`+
+      h+=`<tr class="${r.rank<=3&&any&&r.done?'r'+r.rank:''}"><td class="rk bc">${r.done?r.rank:'–'}</td><td class="l"><div class="tn">${badge(r.t)}<div><b>${esc(tname(r.t))}</b><small>${esc(r.t.members)}</small></div></div></td>`+
         r.per.map(p=>p?`<td class="cell"><b>${fmtPts(p.pts)}</b><small>${p.place?(p.place===1?'1er':p.place+'e')+(p.tie?' ex':''):'forfait'}</small></td>`:`<td class="cell"><b style="color:var(--mute)">–</b></td>`).join('')+
         `<td class="tot">${r.done?fmtPts(r.total):'–'}</td></tr>`;
     });
@@ -173,7 +191,7 @@ function renderBoard(){
     h+=`<h2 class="bc" style="color:${COL[w-1]}">${W.title}</h2><div class="sub">${W.fmt}</div>`;
     h+=`<table><thead><tr><th>#</th><th class="l">TEAM</th><th>RÉSULTAT</th><th>POINTS</th></tr></thead><tbody>`;
     list.forEach(({t,r})=>{
-      h+=`<tr class="${r&&r.place&&r.place<=3?'r'+r.place:''}"><td class="rk bc">${r&&r.place?r.place:'–'}</td><td class="l"><div class="tn">${badge(t)}<div><b>${esc(t.name)}</b><small>${esc(t.members)}</small></div></div></td><td class="cell"><b>${r?r.txt:'–'}</b></td><td class="tot">${r?fmtPts(r.pts):'–'}</td></tr>`;
+      h+=`<tr class="${r&&r.place&&r.place<=3?'r'+r.place:''}"><td class="rk bc">${r&&r.place?r.place:'–'}</td><td class="l"><div class="tn">${badge(t)}<div><b>${esc(tname(t))}</b><small>${esc(t.members)}</small></div></div></td><td class="cell"><b>${r?r.txt:'–'}</b></td><td class="tot">${r?fmtPts(r.pts):'–'}</td></tr>`;
     });
     h+='</tbody></table>';
   }
@@ -206,8 +224,8 @@ function renderEntry(){
       const v=getV(ew,t.n)||{};
       let inp;
       if(W.kind==='reps') inp=`<label>${W.label}<input class="w" data-f="reps" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v.reps??''}"></label>`;
-      else inp=`<label>MIN<input data-f="min" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v.min??''}"></label><span class="sep">:</span><label>SEC<input data-f="sec" data-t="${t.n}" type="number" inputmode="numeric" min="0" max="59" value="${v.sec??''}"></label><label style="margin-left:8px">${W.n===2?'RESTANT (TC)':'REPS RESTANTES (TC)'}<input class="w" data-f="rem" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v.rem??''}"></label>`;
-      h+=`<div class="row" data-row="${t.n}">${badge(t)}<div class="who"><b>${esc(t.name)}</b><small>${esc(t.members)}</small></div><div class="inp">${inp}</div><button class="btn ${v.dnf?'on':''}" data-dnf="${t.n}">Forfait</button><div class="res" id="res${t.n}"></div></div>`;
+      else inp=`<label>MIN<input data-f="min" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v.min??''}"></label><span class="sep">:</span><label>SEC<input data-f="sec" data-t="${t.n}" type="number" inputmode="numeric" min="0" max="59" value="${v.sec??''}"></label><label style="margin-left:8px">${W.n===2?'TONNAGE KG (SI NON TERMINÉ)':'REPS RESTANTES (TC)'}<input class="w" data-f="${W.n===2?'kg':'rem'}" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v.rem??''}"></label>`;
+      h+=`<div class="row" data-row="${t.n}">${badge(t)}<div class="who"><b>${esc(tname(t))}</b><small>${esc(t.members)}</small></div><div class="inp">${inp}</div><button class="btn ${v.dnf?'on':''}" data-dnf="${t.n}">Forfait</button><div class="res" id="res${t.n}"></div></div>`;
     });
   });
   h+=`<div class="tools"><button class="btn" id="exp">Exporter une sauvegarde</button><button class="btn" id="imp">Importer</button><button class="btn" id="rst">Tout réinitialiser</button><input type="file" id="file" accept=".json" hidden></div>`;
@@ -218,7 +236,7 @@ function renderEntry(){
     cur[i.dataset.f]=numOrNull(i.value);
     if(i.dataset.f==='sec'&&cur.sec>59) cur.sec=59;
     cur.dnf=false;
-    const empty=['reps','min','sec','rem'].every(k=>cur[k]==null);
+    const empty=['reps','min','sec','rem','kg'].every(k=>cur[k]==null);
     setV(ew,t,empty?null:cur);
     const b=document.querySelector(`[data-dnf="${t}"]`); if(b) b.classList.remove('on');
     updBadges();
@@ -262,15 +280,24 @@ async function sync(){
     const r=await fetch(base()+'/scores.json',{cache:'no-store'});
     if(!r.ok) throw new Error(r.status);
     const remote=(await r.json())||{};
-    const changed=mergeIn(remote);
+    let changed2=false; const changed=mergeIn(remote);
     const puts=[];
     Object.keys(store).forEach(w=>Object.keys(store[w]).forEach(t=>{
       const lc=store[w][t], rc=(remote[w]||{})[t];
       if(!rc||lc.t>rc.t) puts.push(fetch(`${base()}/scores/${w}/${t}.json`,{method:'PUT',body:JSON.stringify(lc)}).then(x=>{if(!x.ok) throw new Error(x.status);}));
     }));
+    try{
+      const rn=await fetch(base()+'/names.json',{cache:'no-store'});
+      if(rn.ok){
+        const remN=(await rn.json())||{}; let chN=false;
+        Object.keys(remN).forEach(n=>{ const rc=remN[n], lc=nstore[n]; if(rc&&(!lc||rc.t>lc.t)){ nstore[n]=rc; chN=true; } });
+        if(chN){ saveN(); changed2=true; }
+        Object.keys(nstore).forEach(n=>{ const lc=nstore[n], rc=remN[n]; if(!rc||lc.t>rc.t) puts.push(fetch(`${base()}/names/${n}.json`,{method:'PUT',body:JSON.stringify(lc)}).then(x=>{if(!x.ok) throw new Error(x.status);})); });
+      }
+    }catch(e){}
     await Promise.all(puts);
     setSync('● synchronisé '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
-    if(changed) refresh();
+    if(changed||changed2) refresh();
   }catch(e){ setSync('⚠ hors ligne, nouvel essai…',true); }
   syncing=false;
 }
@@ -279,6 +306,20 @@ async function resetAll(){
   if(CFG.firebaseUrl){ try{ await fetch(base()+'/scores.json',{method:'DELETE'}); }catch(e){} }
 }
 
+/* ---- renommer ---- */
+function openName(){
+  $('#mt').innerHTML=TEAMS.map(t=>`<option value="${t.n}">${t.n} · ${esc(tname(t))}</option>`).join('');
+  const fill=()=>{ const t=TEAMS.find(x=>x.n===+$('#mt').value); $('#mn').value=tname(t); };
+  $('#mt').onchange=fill; fill(); $('#modal').classList.add('on'); setTimeout(()=>$('#mn').select(),50);
+}
+$('#nb-name').onclick=openName;
+$('#mc').onclick=()=>$('#modal').classList.remove('on');
+$('#ms').onclick=()=>{
+  const n=+$('#mt').value, t=TEAMS.find(x=>x.n===n);
+  let v=$('#mn').value.replace(/\s+/g,' ').trim().slice(0,40);
+  setName(n,(v===t.name)?'':v);
+  $('#modal').classList.remove('on'); refresh();
+};
 /* ---- navigation ---- */
 let mode='board';
 function refresh(){
@@ -291,7 +332,7 @@ function go(m){
   m==='board'?renderBoard():renderEntry();
 }
 $('#nb-board').onclick=()=>go('board'); $('#nb-entry').onclick=()=>go('entry');
-window.addEventListener('storage',e=>{ if(e.key===LS){ try{store=JSON.parse(e.newValue||'{}');}catch(x){} refresh(); } });
+window.addEventListener('storage',e=>{ if(e.key===LSN){ try{nstore=JSON.parse(e.newValue||'{}');}catch(x){} refresh(); } if(e.key===LS){ try{store=JSON.parse(e.newValue||'{}');}catch(x){} refresh(); } });
 
 if(TV){
   document.body.classList.add('tv');
