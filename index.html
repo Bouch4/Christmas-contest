@@ -104,6 +104,15 @@ body.clean .stage{height:100vh;border-radius:0;border:0}
 body.clean .wpills,body.clean .exitbtn{display:none}
 .stage .exitbtn{position:absolute;left:34px;bottom:12px;border:0;background:rgba(255,255,255,.12);color:#c9c9ce;border-radius:999px;padding:10px 16px;font:600 14px Inter,sans-serif;cursor:pointer;display:none}
 body.clean .stage .exitbtn{display:block}
+.iv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+.ivb{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.ivb>b{font-size:12px;color:var(--gold)}
+.ivb input{width:100%;min-width:0}
+.ivb>div{display:flex;align-items:flex-end;gap:2px}
+.ivb>div label{flex:1;min-width:0}
+.ivb input{padding:7px 4px!important;font-size:16px!important}
+.row:has(.iv) .inp{flex-basis:100%;order:5}
+@media(max-width:700px){.iv{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -123,7 +132,7 @@ const HEAT = {A:1,B:2,C:3,D:4};
 const TIMES = {A:['9h30','11h10','12h30','14h10','15h18'],B:['9h55','11h30','12h30','14h27','15h38'],C:['10h20','11h50','13h05','14h44','15h58'],D:['10h45','12h10','13h05','15h01','16h18']};
 const WODS = [
  {n:1,kind:'reps',title:'WOD 1',fmt:'E5MOM x 4 · 4min on / 1min off',help:'Total de box jumps overs (max, somme des 4 blocs). Plus il y en a, mieux c’est.',label:'BOX JUMPS OVERS'},
- {n:2,kind:'time',title:'WOD 2',fmt:'HAPPY 2027 · 3min / 1min / x4 · 15min',help:'Temps pour faire les 2027 kg. Les teams qui finissent sont classées d’abord, au temps. Les autres sont classées après, au tonnage réalisé (plus il y a de kg, mieux c’est).',label:'TONNAGE'},
+ {n:2,kind:'time',title:'WOD 2',fmt:'HAPPY 2027 · 3min / 1min / x4 · 15min',help:'Pour chaque intervalle (1 à 4) : le temps si le bloc de 2027 kg est terminé, sinon le tonnage réalisé. Classement : d’abord le nombre de blocs terminés, puis le temps cumulé de ces blocs, puis le tonnage des blocs non terminés.',label:'TONNAGE'},
  {n:3,kind:'time',title:'WOD 3',fmt:'For time · TC 20min',help:'Temps final. Si time cap, noter les reps restantes.',label:'REPS RESTANTES'},
  {n:4,kind:'reps',title:'WOD 4',fmt:'AMRAP 12min · 6/4/2',help:'Total de sit-ups des 3 AMRAP (6, 4 et 2 min). Plus il y en a, mieux c’est.',label:'SIT UPS'},
  {n:5,kind:'time',title:'WOD 5',fmt:'For time · TC 15min',help:'Temps final. Si time cap, noter les reps restantes.',label:'REPS RESTANTES'}
@@ -153,9 +162,19 @@ function wodKey(w,v){
   if(!v) return null;
   if(v.dnf) return {dnf:true};
   const W=WODS[w-1];
+  if(w===2){
+    let fin=0,tt=0,kg=0,any=false;
+    for(let i=1;i<=4;i++){
+      const m=v['m'+i],sc=v['s'+i],k=v['k'+i];
+      if(m!=null||sc!=null){ const x=(m||0)*60+(sc||0); if(x>0){fin++;tt+=x;any=true;continue;} }
+      if(k!=null){ kg+=k; any=true; }
+    }
+    if(!any) return null;
+    const f=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+    return {k:[-fin,tt,-kg],txt:fin+'/4 blocs'+(fin?' · '+f(tt):'')+(kg?' · +'+kg+' kg':'')};
+  }
   if(W.kind==='reps'){ return v.reps==null?null:{k:[-v.reps],txt:v.reps+' reps'}; }
   if(v.min!=null||v.sec!=null){ const s=(v.min||0)*60+(v.sec||0); if(s>0||v.min!=null||v.sec!=null) return {k:[0,s],txt:Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}; }
-  if(w===2&&v.kg!=null) return {k:[1,-v.kg],txt:'Non terminé · '+v.kg+' kg'};
   if(v.rem!=null) return {k:[1,v.rem],txt:'TC · '+v.rem+' restantes'};
   return null;
 }
@@ -246,6 +265,7 @@ function renderEntry(){
       const v=getV(ew,t.n)||{};
       let inp;
       if(W.kind==='reps') inp=`<label>${W.label}<input class="w" data-f="reps" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v.reps??''}"></label>`;
+      else if(W.n===2){ inp='<div class="iv">'+[1,2,3,4].map(i=>`<div class="ivb"><b>Bloc ${i}</b><div><label>MIN<input data-f="m${i}" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v['m'+i]??''}"></label><span class="sep">:</span><label>SEC<input data-f="s${i}" data-t="${t.n}" type="number" inputmode="numeric" min="0" max="59" value="${v['s'+i]??''}"></label></div><label>OU KG<input class="w" data-f="k${i}" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v['k'+i]??''}"></label></div>`).join('')+'</div>'; }
       else inp=`<label>MIN<input data-f="min" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v.min??''}"></label><span class="sep">:</span><label>SEC<input data-f="sec" data-t="${t.n}" type="number" inputmode="numeric" min="0" max="59" value="${v.sec??''}"></label><label style="margin-left:8px">${W.n===2?'TONNAGE KG (SI NON TERMINÉ)':'REPS RESTANTES (TC)'}<input class="w" data-f="${W.n===2?'kg':'rem'}" data-t="${t.n}" type="number" inputmode="numeric" min="0" value="${v.rem??''}"></label>`;
       h+=`<div class="row" data-row="${t.n}">${badge(t)}<div class="who"><b>${esc(tname(t))}</b><small>${esc(t.members)}</small></div><div class="inp">${inp}</div><button class="btn ${v.dnf?'on':''}" data-dnf="${t.n}">Forfait</button><div class="res" id="res${t.n}"></div></div>`;
     });
@@ -256,9 +276,9 @@ function renderEntry(){
   document.querySelectorAll('.inp input').forEach(i=>i.oninput=()=>{
     const t=+i.dataset.t, cur=Object.assign({},getV(ew,t)||{});
     cur[i.dataset.f]=numOrNull(i.value);
-    if(i.dataset.f==='sec'&&cur.sec>59) cur.sec=59;
+    if((i.dataset.f==='sec'||/^s\d$/.test(i.dataset.f))&&cur[i.dataset.f]>59) cur[i.dataset.f]=59;
     cur.dnf=false;
-    const empty=['reps','min','sec','rem','kg'].every(k=>cur[k]==null);
+    const empty=Object.keys(cur).every(k=>k==='dnf'||k==='t'||cur[k]==null);
     setV(ew,t,empty?null:cur);
     const b=document.querySelector(`[data-dnf="${t}"]`); if(b) b.classList.remove('on');
     updBadges();
